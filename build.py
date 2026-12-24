@@ -251,24 +251,30 @@ def main():
 if __name__ == "__main__":
     ping() if "--ping" in sys.argv else main()
 
-
 # GOOGLE_SEARCH_CONSOLE_ALL_PAGES
 from pathlib import Path as _GSCPath
-import re as _GSCRe
+
 _gsc_tag = '<meta name="google-site-verification" content="bNEd929pKWnv3eiyLRpK56n4W0SSEIggL_geAzB2jk4">'
 _gsc_total = 0
 _gsc_skipped = 0
+
 for _gsc_file in _GSCPath("dist").rglob("*.html"):
     try:
         _gsc_html = _gsc_file.read_text(encoding="utf-8")
-        _gsc_html = _GSCRe.sub(r'<meta\s+name=["\\\']google-site-verification["\\\'][^>]*>\\s*', '', _gsc_html, flags=_GSCRe.I)
-        _gsc_html, _gsc_n = _GSCRe.subn(r'(<head\\b[^>]*>)', lambda m: m.group(1) + "\\n" + _gsc_tag, _gsc_html, count=1, flags=_GSCRe.I)
-        if _gsc_n:
+        if _gsc_tag not in _gsc_html:
+            _gsc_head = _gsc_html.lower().find("<head")
+            if _gsc_head < 0:
+                _gsc_skipped += 1
+                continue
+            _gsc_end = _gsc_html.find(">", _gsc_head)
+            if _gsc_end < 0:
+                _gsc_skipped += 1
+                continue
+            _gsc_html = _gsc_html[:_gsc_end + 1] + "\\n" + _gsc_tag + _gsc_html[_gsc_end + 1:]
             _gsc_file.write_text(_gsc_html, encoding="utf-8")
-            _gsc_total += 1
-        else:
-            _gsc_skipped += 1
+        _gsc_total += 1
     except Exception as _gsc_error:
-        print("GSC file error:", _gsc_file, _gsc_error)
-print("Google verification inserted:", _gsc_total, "HTML pages")
+        print("GSC error:", _gsc_file, _gsc_error)
+
+print("Google verification pages:", _gsc_total)
 print("Pages without head:", _gsc_skipped)
