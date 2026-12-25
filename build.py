@@ -270,7 +270,7 @@ for _gsc_file in _GSCPath("dist").rglob("*.html"):
             if _gsc_end < 0:
                 _gsc_skipped += 1
                 continue
-            _gsc_html = _gsc_html[:_gsc_end + 1] + "\\n" + _gsc_tag + _gsc_html[_gsc_end + 1:]
+            _gsc_html = _gsc_html[:_gsc_end + 1] + "\n" + _gsc_tag + _gsc_html[_gsc_end + 1:]
             _gsc_file.write_text(_gsc_html, encoding="utf-8")
         _gsc_total += 1
     except Exception as _gsc_error:
